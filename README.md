@@ -1,44 +1,72 @@
-# 1D Euler equations: finite volume solvers
+# 1D Finite Element Method Solver
 
-Python solvers for the one-dimensional Euler equations of an ideal gas, validated against exact solutions of Riemann (shock tube) problems.
+A from-scratch implementation of the Finite Element Method (FEM) in one dimension with linear elements, validated against an exact solution, including a numerical study of the convergence order.
 
-## Equations
+## Problem
 
-Conservation of mass, momentum and energy for w = (ρ, ρu, E), with pressure p = (γ - 1)(E - ½ρu²).
+The code solves the second-order boundary value problem
 
-## Solvers
+$$
+-\left(a(x)\,u'(x)\right)' = f(x), \quad x \in (0, L), \qquad u(0) = u(L) = 0
+$$
 
-| Script | Scheme |
-|---|---|
-| `euler_first_order.py` | First-order finite volume scheme. Approximate-Jacobian (Roe-type) numerical flux with Harten's entropy fix. |
-| `euler_osher_muscl.py` | Second-order finite volume scheme (MUSCL–Hancock: limited piecewise linear reconstruction and half-step predictor) with the Osher numerical flux with P-ordering. |
+with homogeneous Dirichlet boundary conditions, where $a(x)$ is a given coefficient and $f(x)$ is the source term.
 
-Both use a time step from the CFL condition with the maximum wave speed |u| + a, and transmissive (zero-gradient) boundary conditions.
+## Method
 
-## Input
+1. **Weak formulation**: multiply by a test function $v \in H_0^1(0,L)$ and integrate by parts:
+   $\int_0^L a\,u'\,v'\,dx = \int_0^L f\,v\,dx$.
+2. **Discretization**: uniform (or arbitrary) mesh with piecewise linear (P1) "hat" basis functions.
+3. **Assembly**: global stiffness matrix $K$ and load vector $F$ built element by element.
+4. **Boundary conditions**: homogeneous Dirichlet imposed by removing the boundary degrees of freedom.
+5. **Solve**: linear system $K\,U = F$.
 
-Each test case is defined in an `.ini` file in `data/` with one value per line, in this order: domain length, diaphragm position, number of cells, γ, final time, left state (ρ, u, p), right state (ρ, u, p), CFL number and PSCALE (not used by the scripts). The exact Riemann solution is read from the matching `XE<case>.csv` file.
+## Validation
 
-## Results
+The numerical solution is compared with the exact solution (computed with `exact_solver`) and the error is measured in the $L^2$ and $H^1$ norms for a sequence of refined meshes. The observed convergence orders are the expected ones for P1 elements:
 
-Test 0 (modified Sod shock tube: left state ρ = 1, u = 0, p = 1; right state ρ = 0.125, u = 0, p = 0.1; 100 cells, γ = 1.4, CFL = 0.9, t = 0.2). Mean absolute error against the exact solution at the cell centres:
+| Norm | Expected order |
+|------|----------------|
+| $L^2$ | 2 |
+| $H^1$ | 1 |
 
-| Variable | First order (Harten entropy fix) | Second order (MUSCL–Hancock, Osher) |
-|---|---|---|
-| Density | 1.3e-2 | 5.6e-3 |
-| Velocity | 2.1e-2 | 9.5e-3 |
-| Pressure | 1.2e-2 | 4.7e-3 |
+> Add here your convergence plot, e.g. `![Convergence](results/convergence.png)`, and the measured orders.
 
-The second-order scheme reduces the error by a factor of about 2.4 on the same mesh, with sharper rarefaction, contact and shock profiles.
+## Project structure
 
-![First-order scheme](docs/test0_first_order.png)
-![Second-order scheme](docs/test0_osher_muscl.png)
+```
+.
+├── fem1d.py            # FEM solver (assembly + solve)
+├── exact_solver.py     # Exact solution (shooting method)
+├── convergence.py      # Convergence order study
+├── results/            # Plots and tables
+└── README.md
+```
+
+> Adjust the file names to match your repository.
 
 ## Usage
 
-```
-pip install numpy matplotlib
-python euler_first_order.py
+```bash
+git clone https://github.com/<your-user>/<repo-name>.git
+cd <repo-name>
+pip install numpy scipy matplotlib
+python convergence.py
 ```
 
-Set the test case number with the `example` variable at the top of each script.
+## Requirements
+
+- Python 3.9+
+- NumPy
+- SciPy
+- Matplotlib
+
+## Possible extensions
+
+- Higher-order elements (P2)
+- Other boundary conditions (Neumann, Robin)
+- 2D problems on triangular meshes
+
+## Author
+
+Dario Rodrigez, Physics student at the University of Oviedo.
