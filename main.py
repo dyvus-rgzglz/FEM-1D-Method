@@ -11,13 +11,13 @@ from exact_solver import solve_exact_ode
 
 #Function definitions
 def a(x):
-    return (x-0.5)**2 + 0.01                        # Material function
+    return (x-0.5)**2 + 0.01                            # Material function
 
 def a_prime(x):                                         
-    return 2*(x-0.5)                                   # Derivative of the material function
+    return 2*(x-0.5)                                    # Derivative of the material function
 
 def f(x):
-    return 1                                         # Source term, f = 1
+    return 1                                            # Source term, f = 1
 
 def u_ex(x):
     return 0.5*np.log(0.26/((x-0.5)**2 + 0.01))         # Exact solution u(x)
@@ -28,10 +28,13 @@ def du_ex(x):
 '''
 Exact solver for other source and material functions, using the shooting method and solve_ivp
 def a_new(x):
+...
     return 
 def a_prime_new(x):
+...
     return
 def f_new(x):
+
     return 
 sol = solve_exact_ode(a_new, a_prime_new, f_new)
 
@@ -111,7 +114,7 @@ xe, u_h ,mean_nodal_error, node_error, local_energy_err, energy_norm = solve_fem
 
 xx = np.linspace(0,1,500)
 # Comparison with the exact solution
-plt.plot(xx, u_ex(xx), "-", color="royalblue", label="Exacta")
+plt.plot(xx, u_ex(xx), "-", color="royalblue", label="Exact")
 plt.plot(xe, u_h, "o", color="crimson", markersize=4.5, label=f"FEM (N={N})")
 plt.legend()
 plt.xlabel("x")
@@ -172,12 +175,12 @@ plt.legend()
 plt.show()
 
 
-#esto, tablas, norma L2, a posteriori
-k_max = int(np.argmax(local_energy_err))
-x_max = 0.5 * (xe[k_max] + xe[k_max+1])
+#tablas, norma L2, a posteriori
+
+k_max = int(np.argmax(local_energy_err))    #Find the argument of the element with the maximum local energy error
+x_max = 0.5 * (xe[k_max] + xe[k_max+1])     #Compute the center of the element 
 print(f"max = {local_energy_err[k_max]:.4e} en x ≈ {x_max:.3f} (elemento {k_max})")
 
-'''The local energy error is largest near 
-x=0.5, where the coefficient 
-a(x) attains its minimum value. This is consistent with the a priori error estimate: the FEM approximation of 
-u' is poorest where the solution has the highest curvature, which occurs where the stiffness is lowest'''
+print(f'''The local energy error is largest near x = {x_max:.3f}, where the coefficient a(x) attains its
+ minimum value. This is consistent with the a priori error estimate: the FEM approximation of 
+u' is poorest where the solution has the highest curvature, which occurs where the stiffness is lowest''')
