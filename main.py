@@ -174,9 +174,6 @@ plt.ylabel('||u-u_h||_E')
 plt.legend()
 plt.show()
 
-
-#tablas, norma L2, a posteriori
-
 k_max = int(np.argmax(local_energy_err))    #Find the argument of the element with the maximum local energy error
 x_max = 0.5 * (xe[k_max] + xe[k_max+1])     #Compute the center of the element 
 print(f"max = {local_energy_err[k_max]:.4e} en x ≈ {x_max:.3f} (elemento {k_max})")
